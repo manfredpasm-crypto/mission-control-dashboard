@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #111118;
+            --surface-hover: #1a1a24;
+            --border: #22222e;
+            --text: #e8e8ec;
+            --text-muted: #6b6b7b;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.3);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #06b6d4;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent), var(--info));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        /* Agents Section */
+        .agent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .agent-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .agent-item:hover {
+            background: var(--surface-hover);
+        }
+
+        .agent-item.active {
+            background: var(--surface-hover);
+            border: 1px solid var(--accent);
+        }
+
+        .agent-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .agent-avatar.online::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 12px;
+            height: 12px;
+            background: var(--success);
+            border: 2px solid var(--surface);
+            border-radius: 50%;
+        }
+
+        .agent-avatar.busy::after {
+            background: var(--warning);
+        }
+
+        .agent-avatar.offline::after {
+            background: var(--text-muted);
+        }
+
+        .agent-info {
+            flex: 1;
+        }
+
+        .agent-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .agent-role {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .agent-status {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--surface-hover);
+            color: var(--text-muted);
+        }
+
+        .agent-status.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .agent-status.busy {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        /* Tasks Board */
+        .tasks-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .tasks-board {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .task-column {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 400px;
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .column-title {
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .column-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--surface);
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .task-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            cursor: grab;
+            transition: all 0.15s ease;
+        }
+
+        .task-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .task-card.dragging {
+            opacity: 0.5;
+        }
+
+        .task-title {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .task-tag {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .tag-urgent {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+        }
+
+        .tag-feature {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent);
+        }
+
+        .tag-bug {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        /* Live Feed */
+        .feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .feed-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            background: var(--bg);
+            font-size: 13px;
+        }
+
+        .feed-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feed-icon.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .feed-icon.info {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--info);
+        }
+
+        .feed-icon.warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .feed-content {
+            flex: 1;
+        }
+
+        .feed-text {
+            margin-bottom: 4px;
+        }
+
+        .feed-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Add Task Button */
+        .btn-add {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-add:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: none;
+        }
+
+        .btn-secondary {
+            background: var(--surface-hover);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">MC</div>
+                <h1>Mission Control</h1>
+            </div>
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                <span>System Online</span>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Agents Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Agenci</span>
+                    <span style="font-size: 12px; color: var(--text-muted);">5 aktywnych</span>
+                </div>
+                <div class="card-body">
+                    <div class="agent-list" id="agentList">
+                        <!-- Agents injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Board -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Zadania</span>
+                    <button class="btn btn-primary" onclick="openModal()" style="padding: 6px 12px; font-size: 12px;">+ Nowe</button>
+                </div>
+                <div class="card-body">
+                    <div class="tasks-board">
+                        <div class="task-column" data-status="inbox">
+                            <div class="column-header">
+                                <span class="column-title">
+                                    <span style="color: var(--text-muted);">○</span>
+                                    Inbox
+                                </span>
+                                <span class="column-count" id="count-inbox">0</span>
+                            </div>
+                            <div class="task-list" id="inbox-list">
+                                <!-- Tasks injected by JS -->
+                            </div>
+                            <button class="btn-add" onclick="openModal('inbox')">+ Dodaj zadanie</button>
+                        </div>
+
+                        <div class="task-column" data-status="progress">
+                            <div class="column-header">
+                                <span class="column-title">
+                                    <span style="color: var(--warning);">◐</span>
+                                    W trakcie
+                                </span>
+                                <span class="column-count" id="count-progress">0</span>
+                            </div>
+                            <div class="task-list" id="progress-list">
+                                <!-- Tasks injected by JS -->
+                            </div>
+                            <button class="btn-add" onclick="openModal('progress')">+ Dodaj zadanie</button>
+                        </div>
+
+                        <div class="task-column" data-status="done">
+                            <div class="column-header">
+                                <span class="column-title">
+                                    <span style="color: var(--success);">●</span>
+                                    Zrobione
+                                </span>
+                                <span class="column-count" id="count-done">0</span>
+                            </div>
+                            <div class="task-list" id="done-list">
+                                <!-- Tasks injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Feed -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Live Feed</span>
+                    <span style="font-size: 12px; color: var(--success);">● Live</span>
+                </div>
+                <div class="card-body">
+                    <div class="feed-list" id="feedList">
+                        <!-- Feed items injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h3 class="modal-title">Nowe zadanie</h3>
+            <div class="form-group">
+                <label class="form-label">Tytuł</label>
+                <input type="text" class="form-input" id="taskTitle" placeholder="Co trzeba zrobić?">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Tag</label>
+                <select class="form-select" id="taskTag">
+                    <option value="feature">Feature</option>
+                    <option value="bug">Bug</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Kolumna</label>
+                <select class="form-select" id="taskStatus">
+                    <option value="inbox">Inbox</option>
+                    <option value="progress">W trakcie</option>
+                    <option value="done">Zrobione</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Anuluj</button>
+                <button class="btn btn-primary" onclick="addTask()">Dodaj</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const agents = [
+            { id: 1, name: 'Alpha', role: 'DevOps', status: 'active', color: '#3b82f6' },
+            { id: 2, name: 'Beta', role: 'Frontend', status: 'active', color: '#10b981' },
+            { id: 3, name: 'Gamma', role: 'Backend', status: 'busy', color: '#f59e0b' },
+            { id: 4, name: 'Delta', role: 'AI/ML', status: 'active', color: '#8b5cf6' },
+            { id: 5, name: 'Epsilon', role: 'Security', status: 'offline', color: '#ef4444' }
+        ];
+
+        let tasks = [
+            { id: 1, title: 'Setup CI/CD pipeline', tag: 'feature', status: 'inbox' },
+            { id: 2, title: 'Fix auth bug', tag: 'bug', status: 'progress' },
+            { id: 3, title: 'Deploy v2.0', tag: 'urgent', status: 'done' },
+            { id: 4, title: 'Optimize DB queries', tag: 'feature', status: 'inbox' },
+            { id: 5, title: 'Security audit', tag: 'urgent', status: 'progress' }
+        ];
+
+        const feedItems = [
+            { type: 'success', text: 'Agent Beta completed task #3', time: '2 min temu' },
+            { type: 'info', text: 'Nowe zadanie dodane do Inbox', time: '5 min temu' },
+            { type: 'warning', text: 'Agent Gamma: high CPU usage', time: '12 min temu' },
+            { type: 'success', text: 'Deployment successful', time: '15 min temu' },
+            { type: 'info', text: 'Agent Delta started training', time: '20 min temu' },
+            { type: 'success', text: 'System backup completed', time: '1h temu' },
+            { type: 'warning', text: 'API rate limit warning', time: '2h temu' }
+        ];
+
+        // Render Agents
+        function renderAgents() {
+            const list = document.getElementById('agentList');
+            list.innerHTML = agents.map(agent => `
+                <div class="agent-item ${agent.status === 'active' ? 'active' : ''}">
+                    <div class="agent-avatar ${agent.status === 'active' ? 'online' : agent.status === 'busy' ? 'busy' : 'offline'}" 
+                         style="background: ${agent.color}20; color: ${agent.color};">
+                        ${agent.name[0]}
+                    </div>
+                    <div class="agent-info">
+                        <div class="agent-name">${agent.name}</div>
+                        <div class="agent-role">${agent.role}</div>
+                    </div>
+                    <span class="agent-status ${agent.status}">${agent.status}</span>
+                </div>
+            `).join('');
+        }
+
+        // Render Tasks
+        function renderTasks() {
+            const columns = {
+                inbox: document.getElementById('inbox-list'),
+                progress: document.getElementById('progress-list'),
+                done: document.getElementById('done-list')
+            };
+
+            const counts = { inbox: 0, progress: 0, done: 0 };
+
+            Object.keys(columns).forEach(status => {
+                const columnTasks = tasks.filter(t => t.status === status);
+                counts[status] = columnTasks.length;
+                
+                columns[status].innerHTML = columnTasks.map(task => `
+                    <div class="task-card" draggable="true" data-id="${task.id}">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-meta">
+                            <span class="task-tag tag-${task.tag}">${task.tag}</span>
+                            <span>#${task.id}</span>
+                        </div>
+                    </div>
+                `).join('');
+            });
+
+            // Update counts
+            document.getElementById('count-inbox').textContent = counts.inbox;
+            document.getElementById('count-progress').textContent = counts.progress;
+            document.getElementById('count-done').textContent = counts.done;
+
+            // Add drag listeners
+            document.querySelectorAll('.task-card').forEach(card => {
+                card.addEventListener('dragstart', handleDragStart);
+                card.addEventListener('dragend', handleDragEnd);
+            });
+        }
+
+        // Render Feed
+        function renderFeed() {
+            const list = document.getElementById('feedList');
+            list.innerHTML = feedItems.map(item => `
+                <div class="feed-item">
+                    <div class="feed-icon ${item.type}">
+                        ${item.type === 'success' ? '✓' : item.type === 'warning' ? '!' : 'i'}
+                    </div>
+                    <div class="feed-content">
+                        <div class="feed-text">${item.text}</div>
+                        <div class="feed-time">${item.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Drag & Drop
+        let draggedCard = null;
+
+        function handleDragStart(e) {
+            draggedCard = e.target;
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        document.querySelectorAll('.task-column').forEach(column => {
+            column.addEventListener('dragover', e => {
+                e.preventDefault();
+            });
+
+            column.addEventListener('drop', e => {
+                e.preventDefault();
+                const taskId = parseInt(draggedCard.dataset.id);
+                const newStatus = column.dataset.status;
+                
+                const task = tasks.find(t => t.id === taskId);
+                if (task) {
+                    task.status = newStatus;
+                    renderTasks();
+                    addToFeed('info', `Task #${taskId} moved to ${newStatus}`);
+                }
+            });
+        });
+
+        // Modal
+        function openModal(defaultStatus = 'inbox') {
+            document.getElementById('modal').classList.add('active');
+            document.getElementById('taskStatus').value = defaultStatus;
+            document.getElementById('taskTitle').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('taskTitle').value = '';
+        }
+
+        function addTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const tag = document.getElementById('taskTag').value;
+            const status = document.getElementById('taskStatus').value;
+
+            if (!title) return;
+
+            const newTask = {
+                id: tasks.length + 1,
+                title,
+                tag,
+                status
+            };
+
+            tasks.push(newTask);
+            renderTasks();
+            addToFeed('success', `New task "${title}" added`);
+            closeModal();
+        }
+
+        function addToFeed(type, text) {
+            feedItems.unshift({
+                type,
+                text,
+                time: 'just now'
+            });
+            if (feedItems.length > 20) feedItems.pop();
+            renderFeed();
+        }
+
+        // Close modal on overlay click
+        document.getElementById('modal').addEventListener('click', e => {
+            if (e.target.id === 'modal') closeModal();
+        });
+
+        // Enter key in modal
+        document.getElementById('taskTitle').addEventListener('keypress', e => {
+            if (e.key === 'Enter') addTask();
+        });
+
+        // Simulate live updates
+        setInterval(() => {
+            const messages = [
+                { type: 'info', text: 'Agent Alpha: heartbeat check' },
+                { type: 'success', text: 'Auto-backup completed' },
+                { type: 'info', text: 'Metrics updated' }
+            ];
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+            addToFeed(msg.type, msg.text);
+        }, 30000);
+
+        // Init
+        renderAgents();
+        renderTasks();
+        renderFeed();
+    </script>
+</body>
+</html>
