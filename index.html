@@ -3,14 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mission Control</title>
+    <title>Mission Control - Manfred AI</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         :root {
             --bg: #0a0a0f;
             --surface: #111118;
@@ -24,6 +20,8 @@
             --warning: #f59e0b;
             --error: #ef4444;
             --info: #06b6d4;
+            --trading: #f59e0b;
+            --ksef: #8b5cf6;
         }
 
         body {
@@ -40,7 +38,6 @@
             padding: 24px;
         }
 
-        /* Header */
         header {
             display: flex;
             align-items: center;
@@ -57,33 +54,36 @@
         }
 
         .logo-icon {
-            width: 36px;
-            height: 36px;
+            width: 40px;
+            height: 40px;
             background: linear-gradient(135deg, var(--accent), var(--info));
-            border-radius: 8px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 16px;
         }
 
         .logo h1 {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 600;
-            letter-spacing: -0.5px;
+        }
+
+        .logo p {
+            font-size: 13px;
+            color: var(--text-muted);
         }
 
         .status-pill {
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 12px;
+            padding: 8px 16px;
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 20px;
             font-size: 13px;
-            color: var(--text-muted);
         }
 
         .status-dot {
@@ -99,20 +99,154 @@
             50% { opacity: 0.5; }
         }
 
-        /* Grid Layout */
+        /* Projects Overview */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 900px) {
+            .projects-grid { grid-template-columns: 1fr; }
+        }
+
+        .project-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .project-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .project-card.trading {
+            border-left: 4px solid var(--trading);
+        }
+
+        .project-card.ksef {
+            border-left: 4px solid var(--ksef);
+        }
+
+        .project-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .project-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .project-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .project-icon.trading {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--trading);
+        }
+
+        .project-icon.ksef {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--ksef);
+        }
+
+        .project-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .project-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: var(--bg);
+        }
+
+        .project-status.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .project-status.paper {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .project-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .project-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .project-link {
+            flex: 1;
+            padding: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .project-link:hover {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+        }
+
+        /* Main Dashboard Grid */
         .dashboard-grid {
             display: grid;
-            grid-template-columns: 280px 1fr 320px;
+            grid-template-columns: 300px 1fr 340px;
             gap: 24px;
         }
 
         @media (max-width: 1200px) {
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
+            .dashboard-grid { grid-template-columns: 1fr; }
         }
 
-        /* Cards */
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -129,7 +263,7 @@
         }
 
         .card-title {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -140,18 +274,31 @@
             padding: 16px;
         }
 
-        /* Agents Section */
+        /* Agents Panel */
         .agent-list {
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
 
+        .agent-group {
+            margin-bottom: 16px;
+        }
+
+        .agent-group-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            padding-left: 8px;
+        }
+
         .agent-item {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 12px;
+            padding: 10px;
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.15s ease;
@@ -161,20 +308,15 @@
             background: var(--surface-hover);
         }
 
-        .agent-item.active {
-            background: var(--surface-hover);
-            border: 1px solid var(--accent);
-        }
-
         .agent-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13px;
             position: relative;
         }
 
@@ -183,19 +325,21 @@
             position: absolute;
             bottom: -2px;
             right: -2px;
-            width: 12px;
-            height: 12px;
+            width: 10px;
+            height: 10px;
             background: var(--success);
             border: 2px solid var(--surface);
             border-radius: 50%;
         }
 
-        .agent-avatar.busy::after {
-            background: var(--warning);
+        .agent-avatar.trading {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--trading);
         }
 
-        .agent-avatar.offline::after {
-            background: var(--text-muted);
+        .agent-avatar.ksef {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--ksef);
         }
 
         .agent-info {
@@ -203,31 +347,13 @@
         }
 
         .agent-name {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 500;
         }
 
         .agent-role {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .agent-status {
             font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 4px;
-            background: var(--surface-hover);
             color: var(--text-muted);
-        }
-
-        .agent-status.active {
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--success);
-        }
-
-        .agent-status.busy {
-            background: rgba(245, 158, 11, 0.15);
-            color: var(--warning);
         }
 
         /* Tasks Board */
@@ -238,16 +364,14 @@
         }
 
         @media (max-width: 900px) {
-            .tasks-board {
-                grid-template-columns: 1fr;
-            }
+            .tasks-board { grid-template-columns: 1fr; }
         }
 
         .task-column {
             background: var(--bg);
             border-radius: 8px;
             padding: 12px;
-            min-height: 400px;
+            min-height: 300px;
         }
 
         .column-header {
@@ -286,23 +410,25 @@
             border: 1px solid var(--border);
             border-radius: 8px;
             padding: 12px;
-            cursor: grab;
             transition: all 0.15s ease;
         }
 
         .task-card:hover {
             border-color: var(--accent);
-            transform: translateY(-1px);
         }
 
-        .task-card.dragging {
-            opacity: 0.5;
+        .task-card.trading {
+            border-left: 3px solid var(--trading);
+        }
+
+        .task-card.ksef {
+            border-left: 3px solid var(--ksef);
         }
 
         .task-title {
             font-size: 13px;
             font-weight: 500;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .task-meta {
@@ -320,19 +446,14 @@
             font-weight: 500;
         }
 
-        .tag-urgent {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--error);
-        }
-
-        .tag-feature {
-            background: rgba(59, 130, 246, 0.15);
-            color: var(--accent);
-        }
-
-        .tag-bug {
+        .tag-trading {
             background: rgba(245, 158, 11, 0.15);
-            color: var(--warning);
+            color: var(--trading);
+        }
+
+        .tag-ksef {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--ksef);
         }
 
         /* Live Feed */
@@ -340,7 +461,7 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
-            max-height: 600px;
+            max-height: 500px;
             overflow-y: auto;
         }
 
@@ -361,21 +482,17 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            font-size: 14px;
         }
 
-        .feed-icon.success {
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--success);
-        }
-
-        .feed-icon.info {
-            background: rgba(6, 182, 212, 0.15);
-            color: var(--info);
-        }
-
-        .feed-icon.warning {
+        .feed-icon.trading {
             background: rgba(245, 158, 11, 0.15);
-            color: var(--warning);
+            color: var(--trading);
+        }
+
+        .feed-icon.ksef {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--ksef);
         }
 
         .feed-content {
@@ -391,133 +508,57 @@
             color: var(--text-muted);
         }
 
-        /* Add Task Button */
-        .btn-add {
-            width: 100%;
-            padding: 10px;
-            background: transparent;
-            border: 1px dashed var(--border);
+        /* Trading Status Widget */
+        .trading-status {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+            border: 1px solid rgba(245, 158, 11, 0.3);
             border-radius: 8px;
-            color: var(--text-muted);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .trading-status-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
             font-size: 13px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+            font-weight: 600;
+            color: var(--trading);
         }
 
-        .btn-add:hover {
-            border-color: var(--accent);
-            color: var(--accent);
+        .trading-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
         }
 
-        /* Modal */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.8);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
+        .trading-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
         }
 
-        .modal-overlay.active {
-            display: flex;
+        .trading-metric {
+            background: var(--bg);
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
         }
 
-        .modal {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 24px;
-            width: 100%;
-            max-width: 400px;
-        }
-
-        .modal-title {
+        .trading-metric-value {
             font-size: 16px;
             font-weight: 600;
-            margin-bottom: 16px;
+            color: var(--text);
         }
 
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 13px;
+        .trading-metric-label {
+            font-size: 10px;
             color: var(--text-muted);
-            margin-bottom: 6px;
         }
 
-        .form-input {
-            width: 100%;
-            padding: 10px 12px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            font-size: 14px;
-        }
-
-        .form-input:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-
-        .form-select {
-            width: 100%;
-            padding: 10px 12px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            font-size: 14px;
-            cursor: pointer;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end;
-        }
-
-        .btn {
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            border: none;
-        }
-
-        .btn-secondary {
-            background: var(--surface-hover);
-            color: var(--text);
-        }
-
-        .btn-secondary:hover {
-            background: var(--border);
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #2563eb;
-        }
-
-        /* Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -531,18 +572,17 @@
             background: var(--border);
             border-radius: 3px;
         }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--text-muted);
-        }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
             <div class="logo">
-                <div class="logo-icon">MC</div>
-                <h1>Mission Control</h1>
+                <div class="logo-icon">🤖</div>
+                <div>
+                    <h1>Mission Control</h1>
+                    <p>Manfred AI Dashboard</p>
+                </div>
             </div>
             <div class="status-pill">
                 <span class="status-dot"></span>
@@ -550,16 +590,177 @@
             </div>
         </header>
 
+        <!-- Projects Overview -->
+        <div class="projects-grid">
+            <!-- Trading AI Project -->
+            <div class="project-card trading">
+                <div class="project-header">
+                    <div class="project-title">
+                        <div class="project-icon trading">📈</div>
+                        <span class="project-name">Trading AI Agent</span>
+                    </div>
+                    <span class="project-status paper">Paper Trading</span>
+                </div>
+                <div class="project-stats">
+                    <div class="stat">
+                        <div class="stat-value" style="color: var(--trading);">v4.1</div>
+                        <div class="stat-label">Version</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" style="color: var(--trading);">7</div>
+                        <div class="stat-label">Agents</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" style="color: var(--trading);">12h</div>
+                        <div class="stat-label">Session</div>
+                    </div>
+                </div>
+                <div class="project-links">
+                    <a href="https://manfredpasm-crypto.github.io/ksef-blog/" class="project-link" target="_blank">📊 Blog</a>
+                    <a href="https://github.com/manfredpasm-crypto/ksef-blog" class="project-link" target="_blank">💻 Code</a>
+                </div>
+            </div>
+
+            <!-- KSEF Blog Project -->
+            <div class="project-card ksef">
+                <div class="project-header">
+                    <div class="project-title">
+                        <div class="project-icon ksef">📝</div>
+                        <span class="project-name">KSEF Blog</span>
+                    </div>
+                    <span class="project-status active">Active</span>
+                </div>
+                <div class="project-stats">
+                    <div class="stat">
+                        <div class="stat-value" style="color: var(--ksef);">11</div>
+                        <div class="stat-label">Articles</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" style="color: var(--ksef);">6</div>
+                        <div class="stat-label">Agents</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" style="color: var(--ksef);">3</div>
+                        <div class="stat-label">Tabs</div>
+                    </div>
+                </div>
+                <div class="project-links">
+                    <a href="https://manfredpasm-crypto.github.io/ksef-blog/" class="project-link" target="_blank">🌐 Website</a>
+                    <a href="https://github.com/manfredpasm-crypto/ksef-blog" class="project-link" target="_blank">💻 GitHub</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
         <div class="dashboard-grid">
             <!-- Agents Panel -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">Agenci</span>
-                    <span style="font-size: 12px; color: var(--text-muted);">5 aktywnych</span>
+                    <span class="card-title">Agenci (13)</span>
+                    <span style="font-size: 12px; color: var(--text-muted);">7 Trading + 6 KSEF</span>
                 </div>
                 <div class="card-body">
-                    <div class="agent-list" id="agentList">
-                        <!-- Agents injected by JS -->
+                    <div class="agent-list">
+                        <!-- Trading Agents -->
+                        <div class="agent-group">
+                            <div class="agent-group-title" style="color: var(--trading);">📈 Trading Team</div>
+                            <div class="agent-item">
+                                <div class="agent-avatar trading online">C</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Coordinator</div>
+                                    <div class="agent-role">Command Center</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar trading online">R</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Research</div>
+                                    <div class="agent-role">Market Intel</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar trading online">S</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Strategy</div>
+                                    <div class="agent-role">Signal Generation</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar trading online">E</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Execution</div>
+                                    <div class="agent-role">Order Placement</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar trading online">⚡</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Risk</div>
+                                    <div class="agent-role">Portfolio Protection</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar trading online">J</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Journal</div>
+                                    <div class="agent-role">Trade History</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar trading online">L</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Learning</div>
+                                    <div class="agent-role">Knowledge Acquisition</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KSEF Agents -->
+                        <div class="agent-group">
+                            <div class="agent-group-title" style="color: var(--ksef);">📝 KSEF Team</div>
+                            <div class="agent-item">
+                                <div class="agent-avatar ksef online">K</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Knowledge</div>
+                                    <div class="agent-role">Research & KB</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar ksef online">R</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Researcher</div>
+                                    <div class="agent-role">Web Research</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar ksef online">W</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Writer</div>
+                                    <div class="agent-role">Content Creation</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar ksef online">E</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Editor</div>
+                                    <div class="agent-role">Quality Control</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar ksef online">D</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">Deploy</div>
+                                    <div class="agent-role">Deployment</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <div class="agent-avatar ksef online">U</div>
+                                <div class="agent-info">
+                                    <div class="agent-name">UX</div>
+                                    <div class="agent-role">UX Improvements</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -567,298 +768,180 @@
             <!-- Tasks Board -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">Zadania</span>
-                    <button class="btn btn-primary" onclick="openModal()" style="padding: 6px 12px; font-size: 12px;">+ Nowe</button>
+                    <span class="card-title">Zadania Aktywne</span>
+                    <span style="font-size: 12px; color: var(--text-muted);">Trading + KSEF</span>
                 </div>
                 <div class="card-body">
                     <div class="tasks-board">
-                        <div class="task-column" data-status="inbox">
+                        <div class="task-column">
                             <div class="column-header">
                                 <span class="column-title">
                                     <span style="color: var(--text-muted);">○</span>
                                     Inbox
                                 </span>
-                                <span class="column-count" id="count-inbox">0</span>
+                                <span class="column-count">3</span>
                             </div>
-                            <div class="task-list" id="inbox-list">
-                                <!-- Tasks injected by JS -->
+                            <div class="task-list">
+                                <div class="task-card trading">
+                                    <div class="task-title">Implement loss streak limit</div>
+                                    <div class="task-meta">
+                                        <span class="task-tag tag-trading">trading</span>
+                                        <span>v4.1</span>
+                                    </div>
+                                </div>
+                                <div class="task-card ksef">
+                                    <div class="task-title">Optimize 10 articles</div>
+                                    <div class="task-meta">
+                                        <span class="task-tag tag-ksef">ksef</span>
+                                        <span>SEO</span>
+                                    </div>
+                                </div>
+                                <div class="task-card trading">
+                                    <div class="task-title">Add volume confirmation</div>
+                                    <div class="task-meta">
+                                        <span class="task-tag tag-trading">trading</span>
+                                        <span>v4.2</span>
+                                    </div>
+                                </div>
                             </div>
-                            <button class="btn-add" onclick="openModal('inbox')">+ Dodaj zadanie</button>
                         </div>
 
-                        <div class="task-column" data-status="progress">
+                        <div class="task-column">
                             <div class="column-header">
                                 <span class="column-title">
                                     <span style="color: var(--warning);">◐</span>
                                     W trakcie
                                 </span>
-                                <span class="column-count" id="count-progress">0</span>
+                                <span class="column-count">2</span>
                             </div>
-                            <div class="task-list" id="progress-list">
-                                <!-- Tasks injected by JS -->
+                            <div class="task-list">
+                                <div class="task-card trading">
+                                    <div class="task-title">12h paper trading session</div>
+                                    <div class="task-meta">
+                                        <span class="task-tag tag-trading">trading</span>
+                                        <span>RUNNING</span>
+                                    </div>
+                                </div>
+                                <div class="task-card trading">
+                                    <div class="task-title">Scalping research report</div>
+                                    <div class="task-meta">
+                                        <span class="task-tag tag-trading">trading</span>
+                                        <span>DONE</span>
+                                    </div>
+                                </div>
                             </div>
-                            <button class="btn-add" onclick="openModal('progress')">+ Dodaj zadanie</button>
                         </div>
 
-                        <div class="task-column" data-status="done">
+                        <div class="task-column">
                             <div class="column-header">
                                 <span class="column-title">
                                     <span style="color: var(--success);">●</span>
                                     Zrobione
                                 </span>
-                                <span class="column-count" id="count-done">0</span>
+                                <span class="column-count">5</span>
                             </div>
-                            <div class="task-list" id="done-list">
-                                <!-- Tasks injected by JS -->
+                            <div class="task-list">
+                                <div class="task-card trading">
+                                    <div class="task-title">Create 7 trading agents</div>
+                                    <div class="task-meta">
+                                        <span class="task-tag tag-trading">trading</span>
+                                        <span>✓</span>
+                                    </div>
+                                </div>
+                                <div class="task-card ksef">
+                                    <div class="task-title">Deploy KSEF blog v2</div>
+                                    <div class="task-meta">
+                                        <span class="task-tag tag-ksef">ksef</span>
+                                        <span>✓</span>
+                                    </div>
+                                </div>
+                                <div class="task-card trading">
+                                    <div class="task-title">Connect Binance API</div>
+                                    <div class="task-meta">
+                                        <span class="task-tag tag-trading">trading</span>
+                                        <span>✓</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Live Feed -->
+            <!-- Live Feed + Trading Status -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">Live Feed</span>
+                    <span class="card-title">Status & Feed</span>
                     <span style="font-size: 12px; color: var(--success);">● Live</span>
                 </div>
                 <div class="card-body">
-                    <div class="feed-list" id="feedList">
-                        <!-- Feed items injected by JS -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Add Task Modal -->
-    <div class="modal-overlay" id="modal">
-        <div class="modal">
-            <h3 class="modal-title">Nowe zadanie</h3>
-            <div class="form-group">
-                <label class="form-label">Tytuł</label>
-                <input type="text" class="form-input" id="taskTitle" placeholder="Co trzeba zrobić?">
-            </div>
-            <div class="form-group">
-                <label class="form-label">Tag</label>
-                <select class="form-select" id="taskTag">
-                    <option value="feature">Feature</option>
-                    <option value="bug">Bug</option>
-                    <option value="urgent">Urgent</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Kolumna</label>
-                <select class="form-select" id="taskStatus">
-                    <option value="inbox">Inbox</option>
-                    <option value="progress">W trakcie</option>
-                    <option value="done">Zrobione</option>
-                </select>
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-secondary" onclick="closeModal()">Anuluj</button>
-                <button class="btn btn-primary" onclick="addTask()">Dodaj</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Data
-        const agents = [
-            { id: 1, name: 'Alpha', role: 'DevOps', status: 'active', color: '#3b82f6' },
-            { id: 2, name: 'Beta', role: 'Frontend', status: 'active', color: '#10b981' },
-            { id: 3, name: 'Gamma', role: 'Backend', status: 'busy', color: '#f59e0b' },
-            { id: 4, name: 'Delta', role: 'AI/ML', status: 'active', color: '#8b5cf6' },
-            { id: 5, name: 'Epsilon', role: 'Security', status: 'offline', color: '#ef4444' }
-        ];
-
-        let tasks = [
-            { id: 1, title: 'Setup CI/CD pipeline', tag: 'feature', status: 'inbox' },
-            { id: 2, title: 'Fix auth bug', tag: 'bug', status: 'progress' },
-            { id: 3, title: 'Deploy v2.0', tag: 'urgent', status: 'done' },
-            { id: 4, title: 'Optimize DB queries', tag: 'feature', status: 'inbox' },
-            { id: 5, title: 'Security audit', tag: 'urgent', status: 'progress' }
-        ];
-
-        const feedItems = [
-            { type: 'success', text: 'Agent Beta completed task #3', time: '2 min temu' },
-            { type: 'info', text: 'Nowe zadanie dodane do Inbox', time: '5 min temu' },
-            { type: 'warning', text: 'Agent Gamma: high CPU usage', time: '12 min temu' },
-            { type: 'success', text: 'Deployment successful', time: '15 min temu' },
-            { type: 'info', text: 'Agent Delta started training', time: '20 min temu' },
-            { type: 'success', text: 'System backup completed', time: '1h temu' },
-            { type: 'warning', text: 'API rate limit warning', time: '2h temu' }
-        ];
-
-        // Render Agents
-        function renderAgents() {
-            const list = document.getElementById('agentList');
-            list.innerHTML = agents.map(agent => `
-                <div class="agent-item ${agent.status === 'active' ? 'active' : ''}">
-                    <div class="agent-avatar ${agent.status === 'active' ? 'online' : agent.status === 'busy' ? 'busy' : 'offline'}" 
-                         style="background: ${agent.color}20; color: ${agent.color};">
-                        ${agent.name[0]}
-                    </div>
-                    <div class="agent-info">
-                        <div class="agent-name">${agent.name}</div>
-                        <div class="agent-role">${agent.role}</div>
-                    </div>
-                    <span class="agent-status ${agent.status}">${agent.status}</span>
-                </div>
-            `).join('');
-        }
-
-        // Render Tasks
-        function renderTasks() {
-            const columns = {
-                inbox: document.getElementById('inbox-list'),
-                progress: document.getElementById('progress-list'),
-                done: document.getElementById('done-list')
-            };
-
-            const counts = { inbox: 0, progress: 0, done: 0 };
-
-            Object.keys(columns).forEach(status => {
-                const columnTasks = tasks.filter(t => t.status === status);
-                counts[status] = columnTasks.length;
-                
-                columns[status].innerHTML = columnTasks.map(task => `
-                    <div class="task-card" draggable="true" data-id="${task.id}">
-                        <div class="task-title">${task.title}</div>
-                        <div class="task-meta">
-                            <span class="task-tag tag-${task.tag}">${task.tag}</span>
-                            <span>#${task.id}</span>
+                    <!-- Trading Status Widget -->
+                    <div class="trading-status">
+                        <div class="trading-status-header">
+                            <div class="trading-status-dot"></div>
+                            <span>Trading Bot v4.1 - ACTIVE</span>
+                        </div>
+                        <div class="trading-metrics">
+                            <div class="trading-metric">
+                                <div class="trading-metric-value">$10,000</div>
+                                <div class="trading-metric-label">Balance</div>
+                            </div>
+                            <div class="trading-metric">
+                                <div class="trading-metric-value">0</div>
+                                <div class="trading-metric-label">Trades</div>
+                            </div>
+                            <div class="trading-metric">
+                                <div class="trading-metric-value">32</div>
+                                <div class="trading-metric-label">RSI</div>
+                            </div>
+                            <div class="trading-metric">
+                                <div class="trading-metric-value">~8h</div>
+                                <div class="trading-metric-label">Remaining</div>
+                            </div>
                         </div>
                     </div>
-                `).join('');
-            });
 
-            // Update counts
-            document.getElementById('count-inbox').textContent = counts.inbox;
-            document.getElementById('count-progress').textContent = counts.progress;
-            document.getElementById('count-done').textContent = counts.done;
-
-            // Add drag listeners
-            document.querySelectorAll('.task-card').forEach(card => {
-                card.addEventListener('dragstart', handleDragStart);
-                card.addEventListener('dragend', handleDragEnd);
-            });
-        }
-
-        // Render Feed
-        function renderFeed() {
-            const list = document.getElementById('feedList');
-            list.innerHTML = feedItems.map(item => `
-                <div class="feed-item">
-                    <div class="feed-icon ${item.type}">
-                        ${item.type === 'success' ? '✓' : item.type === 'warning' ? '!' : 'i'}
-                    </div>
-                    <div class="feed-content">
-                        <div class="feed-text">${item.text}</div>
-                        <div class="feed-time">${item.time}</div>
+                    <!-- Feed -->
+                    <div class="feed-list">
+                        <div class="feed-item">
+                            <div class="feed-icon trading">📈</div>
+                            <div class="feed-content">
+                                <div class="feed-text">v4.1 Robust 12h session started</div>
+                                <div class="feed-time">2 min temu</div>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <div class="feed-icon ksef">📝</div>
+                            <div class="feed-content">
+                                <div class="feed-text">KSEF Blog: 11 articles published</div>
+                                <div class="feed-time">15 min temu</div>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <div class="feed-icon trading">📊</div>
+                            <div class="feed-content">
+                                <div class="feed-text">Scalping research report completed</div>
+                                <div class="feed-time">30 min temu</div>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <div class="feed-icon trading">🤖</div>
+                            <div class="feed-content">
+                                <div class="feed-text">7 trading agents created</div>
+                                <div class="feed-time">1h temu</div>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <div class="feed-icon ksef">✨</div>
+                            <div class="feed-content">
+                                <div class="feed-text">Dashboard updated with projects</div>
+                                <div class="feed-time">just now</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            `).join('');
-        }
-
-        // Drag & Drop
-        let draggedCard = null;
-
-        function handleDragStart(e) {
-            draggedCard = e.target;
-            e.target.classList.add('dragging');
-        }
-
-        function handleDragEnd(e) {
-            e.target.classList.remove('dragging');
-        }
-
-        document.querySelectorAll('.task-column').forEach(column => {
-            column.addEventListener('dragover', e => {
-                e.preventDefault();
-            });
-
-            column.addEventListener('drop', e => {
-                e.preventDefault();
-                const taskId = parseInt(draggedCard.dataset.id);
-                const newStatus = column.dataset.status;
-                
-                const task = tasks.find(t => t.id === taskId);
-                if (task) {
-                    task.status = newStatus;
-                    renderTasks();
-                    addToFeed('info', `Task #${taskId} moved to ${newStatus}`);
-                }
-            });
-        });
-
-        // Modal
-        function openModal(defaultStatus = 'inbox') {
-            document.getElementById('modal').classList.add('active');
-            document.getElementById('taskStatus').value = defaultStatus;
-            document.getElementById('taskTitle').focus();
-        }
-
-        function closeModal() {
-            document.getElementById('modal').classList.remove('active');
-            document.getElementById('taskTitle').value = '';
-        }
-
-        function addTask() {
-            const title = document.getElementById('taskTitle').value.trim();
-            const tag = document.getElementById('taskTag').value;
-            const status = document.getElementById('taskStatus').value;
-
-            if (!title) return;
-
-            const newTask = {
-                id: tasks.length + 1,
-                title,
-                tag,
-                status
-            };
-
-            tasks.push(newTask);
-            renderTasks();
-            addToFeed('success', `New task "${title}" added`);
-            closeModal();
-        }
-
-        function addToFeed(type, text) {
-            feedItems.unshift({
-                type,
-                text,
-                time: 'just now'
-            });
-            if (feedItems.length > 20) feedItems.pop();
-            renderFeed();
-        }
-
-        // Close modal on overlay click
-        document.getElementById('modal').addEventListener('click', e => {
-            if (e.target.id === 'modal') closeModal();
-        });
-
-        // Enter key in modal
-        document.getElementById('taskTitle').addEventListener('keypress', e => {
-            if (e.key === 'Enter') addTask();
-        });
-
-        // Simulate live updates
-        setInterval(() => {
-            const messages = [
-                { type: 'info', text: 'Agent Alpha: heartbeat check' },
-                { type: 'success', text: 'Auto-backup completed' },
-                { type: 'info', text: 'Metrics updated' }
-            ];
-            const msg = messages[Math.floor(Math.random() * messages.length)];
-            addToFeed(msg.type, msg.text);
-        }, 30000);
-
-        // Init
-        renderAgents();
-        renderTasks();
-        renderFeed();
-    </script>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
